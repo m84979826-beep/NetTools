@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # دریافت سورس پروژه
+      # دریافت پروژه
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -26,43 +26,63 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # آماده‌سازی Android SDK
+      # آماده سازی Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      # پذیرش مجوزهای Android SDK
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
-
-      # نصب بسته‌های موردنیاز اندروید
-      - name: Install Android SDK packages
+      # نصب Android Platform
+      - name: Install Android SDK Platform
         run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-37.0" \
-            "build-tools;37.0.0"
+          sdkmanager --install "platforms;android-37.0"
 
-      # آماده‌سازی حافظه کش Gradle
+      # تنظیم Gradle Cache
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # اجازه اجرای Gradle Wrapper
+      # آماده سازی Gradle Wrapper
       - name: Grant execute permission
         run: chmod +x ./gradlew
 
-      # بررسی نسخه Java
+      # ساخت Debug Keystore
+      - name: Generate Debug Keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      # بررسی Java
       - name: Verify Java
         run: java -version
 
-      # ساخت APK نسخه Debug
+      # بررسی وجود Keystore
+      - name: Verify Debug Keystore
+        run: |
+          test -f debug.keystore
+          keytool -list -keystore debug.keystore -storepass android
+
+      # ساخت APK
       - name: Build NetTools Debug APK
         run: ./gradlew --no-daemon assembleDebug --stacktrace
+
+      # بررسی APK
+      - name: Verify APK
+        run: |
+          test -f app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
 
       # آپلود APK
       - name: Upload NetTools Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: NetTools-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
