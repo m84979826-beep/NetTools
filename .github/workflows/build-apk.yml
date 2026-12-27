@@ -29,12 +29,18 @@ jobs:
       # آماده‌سازی Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: ''
 
-      # نصب Android Platform 37
-      - name: Install Android SDK Platform
-        run: sdkmanager "platforms;android-37"
+      # پذیرش مجوزهای Android SDK
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
+
+      # نصب بسته‌های موردنیاز اندروید
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0"
 
       # آماده‌سازی حافظه کش Gradle
       - name: Set up Gradle
@@ -52,7 +58,7 @@ jobs:
       - name: Build NetTools Debug APK
         run: ./gradlew --no-daemon assembleDebug --stacktrace
 
-      # آپلود APK ساخته شده
+      # آپلود APK
       - name: Upload NetTools Debug APK
         uses: actions/upload-artifact@v4
         with:
