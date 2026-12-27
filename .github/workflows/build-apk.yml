@@ -1,3 +1,4 @@
+```yaml
 name: Build NetTools Debug APK
 
 on:
@@ -21,7 +22,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses
@@ -55,3 +56,4 @@ jobs:
           name: NetTools-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+```
