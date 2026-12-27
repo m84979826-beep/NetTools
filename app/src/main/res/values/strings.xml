@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">NetTools</string>
+    <string name="vpn_notification_channel_name">وضعیت DNS و VPN</string>
+    <string name="vpn_notification_channel_desc">نمایش وضعیت اتصال فعال DNS محلی NetTools</string>
+    <string name="vpn_notification_title">NetTools DNS فعال است</string>
+    <string name="vpn_notification_stop">قطع اتصال</string>
+    <string name="vpn_session_name">NetTools DNS</string>
+    <string name="contact_developer_url">https://rubika.ir/joing/BCCGFDFIH0UKTZKYIHIEKTBYXYCNWDCL</string>
+    <string name="error_no_browser">برنامه مرورگر یا روبیکا برای باز کردن لینک یافت نشد.</string>
+</resources>

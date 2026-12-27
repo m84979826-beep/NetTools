@@ -1,11 +1,72 @@
-<div align="center">
+# NetTools
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**NetTools** یک اپلیکیشن بومی اندروید (Kotlin + Jetpack Compose + Material 3) برای بررسی واقعی وضعیت شبکه، تست سرعت، عیب‌یابی پینگ، مشاهده IPv4/IPv6 و مدیریت DNS از طریق سرویس VPN محلی است.
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## ویژگی‌های کلیدی
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **پشتیبانی پیش‌فرض فارسی (RTL) + زبان انگلیسی (LTR)** با تغییر آنی داخل برنامه
+- **تم تیره (Dark) و روشن (Light)** با تایپوگرافی `Vazirmatn` و `JetBrains Mono`
+- **بررسی اجباری اتصال واقعی اینترنت** (تشخیص آفلاین، نبود اینترنت واقعی و Captive Portal قبل از ورود و حین اجرا)
+- **تغییر DNS واقعی با `VpnService` محلی**:
+  - شامل ۶ ارائه‌دهنده عمومی: **Cloudflare**, **Google Public DNS**, **Quad9**, **AdGuard DNS**, **OpenDNS**, **Control D**
+  - هدایت *صرفاً* درخواست‌های DNS (پورت ۵۳) به سرور انتخاب‌شده (آدرس‌های مجازی `10.233.233.2/32` و `fd00:233::2/128`) بدون عبور غیرضروری سایر ترافیک دستگاه
+  - پشتیبانی از IPv4 و IPv6 در صورت پشتیبانی شبکه
+  - عدم تغییر تنظیمات سیستمی **Private DNS** اندروید
+- **ابزارهای واقعی شبکه**:
+  - تست سرعت دانلود و آپلود (جریان واقعی داده از Cloudflare Speed Endpoint)
+  - تست پینگ و تاخیر (TCP RTT چندنمونه‌ای با محاسبه Min / Avg / Max / Jitter / Packet Loss)
+  - نمایش Public IPv4 و Public IPv6 + رابط‌های شبکه محلی + اطلاعات Wi-Fi
+  - بررسی‌گر DNS و مقایسه همزمان زمان پاسخ ۶ سرور با UDP/53 واقعی
+  - تولید رمز عبور امن (`SecureRandom`) با محاسبه آنتروپی و قدرت رمز
+  - مبدل حجم داده (KB / MB / GB / TB) در مبنای دودویی (1024) و دهدهی SI (1000)
+- **تاریخچه محلی (Room)**، **محبوب‌ها و اخیر DNS**، کپی و اشتراک‌گذاری نتایج
+- **تبلیغات Adivery (SDK بومی رسمی `com.adivery:sdk:4.10.0`)**:
+  - بنر دائمی پایین صفحه در ناوبری اصلی
+  - تبلیغ جایزه‌دار تمام‌صفحه پیش از فعال‌سازی یا تغییر DNS (تایید *صرفاً* با کالبک رسمی `onRewardedAdClosed(placementId, isRewarded = true)`)
+- **دکمه ارتباط با سازنده** در داشبورد اصلی و تنظیمات با باز کردن لینک دقیق روبیکا و fallback مرورگر
 
-</div>
+---
+
+## مشخصات فنی
+
+| مورد | مقدار |
+|---|---|
+| **Application ID** | `com.nettools.networkutility` |
+| **Min SDK** | `23` (Android 6.0) |
+| **Target SDK** | `34` (Android 14) |
+| **Java** | `17` |
+| **Architecture** | MVVM + Room + DataStore + OkHttp + Coroutines/Flow |
+
+---
+
+## ساخت خودکار APK با GitHub Actions
+
+فایل workflow در مسیر `.github/workflows/build-apk.yml` قرار دارد:
+
+1. مخزن را روی GitHub Push کنید (شاخه `main`) یا از تب **Actions** گزینه **Run workflow** را بزنید.
+2. پس از پایان موفق بیلد، از بخش **Artifacts** فایل **`NetTools-APK`** (`app-debug.apk`) را دانلود کنید.
+
+---
+
+## ساخت محلی (اختیاری)
+
+```bash
+chmod +x gradlew
+./gradlew assembleDebug
+```
+
+خروجی APK در مسیر زیر ساخته می‌شود:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
+## یادداشت‌های مهم و محدودیت‌های تست
+
+- **سرویس `VpnService` و تبلیغات Adivery** روی دستگاه فیزیکی اندروید با دسترسی اینترنت واقعی باید به‌صورت نهایی آزمایش شوند (در محیط شبیه‌سازی بدون سرویس VPN یا بدون دریافت تبلیغ از سرور Adivery، رفتار واقعی باز کردن تبلیغ جایزه‌دار قابل تایید کامل نیست).
+- **نام شبکه Wi-Fi (SSID):** به‌دلیل رعایت اصل حداقل مجوزها، این برنامه مجوز **Location** درخواست نمی‌کند؛ بنابراین در اندروید ۸.۱ به بالا سیستم‌عامل ممکن است نام SSID را مخفی کند و برنامه این موضوع را شفاف نمایش می‌دهد.
+- **مخزن عمومی:** هیچ کلید امضای خصوصی، رمز عبور یا فایل `.env` واقعی در مخزن ذخیره نشده است. فایل `app/build.gradle.kts` برای سازگاری با نسخه‌های جدید کتابخانه‌های AndroidX از `compileSdk = 37` استفاده می‌کند در حالی که `minSdk = 23` و `targetSdk = 34` حفظ شده است.
